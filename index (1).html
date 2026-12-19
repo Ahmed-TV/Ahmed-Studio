@@ -1,0 +1,107 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>استوديو أحمد | Ahmed TV</title><link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkFobWVkIFRWIC0g2KjZhtmDINin2YTYp9mE2LnYp9ioIiwKICAic2hvcnRfbmFtZSI6ICJBaG1lZCBUViIsCiAgInN0YXJ0X3VybCI6ICIuL2luZGV4Lmh0bWwiLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMxYTFhMmUiLAogICJ0aGVtZV9jb2xvciI6ICIjMWExYTJlIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaWNvbi0xOTIucG5nIiwKICAgICAgInNpemVzIjogIjE5MngxOTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciCiAgICB9LAogICAgewogICAgICAic3JjIjogImljb24tNTEyLnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogICAgfQogIF0KfQ=="><meta name="theme-color" content="#7b1fa2"><link rel="icon" href="logo.png">
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}body{margin:0;background:linear-gradient(160deg,#ff7a00,#e91e63 55%,#6a1b9a);color:#fff;min-height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px}header img{width:74px;height:74px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)}
+h1{margin:0;font-size:38px;font-weight:1000;text-shadow:3px 3px 0 #6a1b9a}.sub{font-weight:800}
+main{padding:0 10px 90px}.stage{position:relative;background:#ffcc80;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px #0007}
+canvas{width:100%;display:block;touch-action:none}
+.row{display:flex;gap:8px;margin:10px 0}.btn{flex:1;border:3px solid #fff;border-radius:18px;padding:13px 6px;font-size:19px;font-weight:1000;color:#fff;background:linear-gradient(180deg,#ab47bc,#6a1b9a);box-shadow:0 4px 0 #0006;cursor:pointer}
+.btn.orange{background:linear-gradient(180deg,#ffb300,#f4511e)}.btn.green{background:linear-gradient(180deg,#66bb6a,#2e7d32)}
+.tabs{display:flex;gap:6px;overflow:auto;padding:4px 0}.tab{white-space:nowrap;border:2px solid #fff;background:#ffffff33;color:#fff;border-radius:999px;padding:9px 15px;font-weight:1000;font-size:17px}.tab.on{background:#ffeb3b;color:#6a1b9a}
+.panel{background:#ffffff26;border:2px solid #ffffff66;border-radius:20px;padding:10px;min-height:150px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:300px;overflow:auto;padding:2px}
+.item{height:58px;border:2px solid #fff;border-radius:14px;background:#fff3;font-size:30px;color:#fff;cursor:pointer;position:relative;overflow:hidden}
+.item small{position:absolute;bottom:1px;right:0;left:0;font-size:10px;font-weight:900;text-shadow:1px 1px 2px #000}
+input[type=text]{width:100%;padding:13px;border-radius:14px;border:3px solid #fff;font-size:20px;font-weight:800}
+input[type=range]{width:100%;height:34px}label{font-weight:1000}
+.count{font-weight:1000;background:#ffeb3b;color:#6a1b9a;border-radius:999px;padding:2px 10px}
+</style></head><body>
+<header><img src="logo.png" alt="Ahmed TV"><div><h1>استوديو أحمد</h1><div class="sub">صورتك أحلى.. اضحك والعب! ⭐</div></div></header>
+<main>
+<div class="stage"><canvas id="c" width="900" height="900"></canvas></div>
+<div class="row">
+<label class="btn orange" style="text-align:center">🖼️ اختار صورة<input id="file" type="file" accept="image/*" hidden></label>
+<label class="btn" style="text-align:center">📷 صوّر دلوقتي<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="panel" id="panel"></div>
+<div class="row"><button class="btn orange" id="save">💾 احفظ الصورة</button><button class="btn green" id="share">💬 ابعتها واتساب</button></div>
+<div class="row"><button class="btn" id="undo">↩️ تراجع</button><button class="btn" id="clear">🧹 امسح الزينة</button></div>
+</main>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let img=null,logo=new Image();logo.src='logo.png';
+let frame={pat:'⭐',col:'#e91e63',col2:'#ffeb3b'},filter='none',stickers=[],texts=[],draws=[],sel=null,drawing=false,drawMode=false,brush='#ffeb3b';
+const cols=['#e91e63','#ff5722','#ff9800','#ffeb3b','#4caf50','#2196f3','#9c27b0','#f44336','#00bcd4','#795548'];
+const colNames=['وردي','برتقالي','دهبي','أصفر','أخضر','أزرق','بنفسجي','أحمر','سماوي','بني'];
+const pats=['⭐','❤️','🎈','🌸','🍀','⚽','🚀','👑','🦋','🍓','🍦','🎵','🌈','🔥','💎','🐱','🐶','🦁','🐰','🦄','🌙','☀️','🍕','🍩','🎁','🏆','✈️','🚗','⚡','❄️','🌴','🍎','🍇','🐠','🦖','🤖','🎮','📚','✏️','🔔','💡','🎨','🧸','🪁','🏀','🎸','🍿','🧁','🌻','🐼'];
+const frames=[];pats.forEach((p,i)=>cols.forEach((col,j)=>frames.push({pat:p,col,col2:cols[(j+3)%10],name:p+' '+colNames[j]})));
+const emojiStr='😀😁😂🤣😊😍😘😎🤩🥳😜🤪😇🙂🙃😉😌🥰😋😛😝🤗🤔🤨😐😑🙄😏😣😥😮🤐😯😪😫🥱😴😌😛😜😝🤤😒😓😔😕🙃🤑😲☹️🙁😖😞😟😤😢😭😦😧😨😩🤯😬😰😱🥵🥶😳🤪😵🥴😠😡🤬😷🤒🤕🤢🤮🤧🥵🥶🥴😵🤯🤠🥳🥸😎🤓🧐😕😟🙁☹️😮😯😲😳🥺🥹😦😧😨😰😥😢😭😱😖😣😞😓😩😫🥱😴😪😮‍💨😤😡😠🤬😈👿💀☠️💩🤡👹👺👻👽👾🤖😺😸😹😻😼😽🙀😿😾🙈🙉🙊💋💌💘💝💖💗💓💞💕💟❣️💔❤️🧡💛💚💙💜🤎🖤🤍💯💢💥💫💦💨🕳️💬👁️‍🗨️🗨️🗯️💭💤👋🤚🖐️✋🖖👌🤌🤏✌️🤞🤟🤘🤙👈👉👆🖕👇☝️👍👎✊👊🤛🤜👏🙌👐🤲🤝🙏✍️💅🤳💪🦾🦿🦵🦶👂🦻👃🧠🫀🫁🦷🦴👀👁️👅👄🐶🐱🐭🐹🐰🦊🦝🐻🐼🐨🐯🦁🐮🐷🐽🐸🐵🙈🙉🙊🐒🐔🐧🐦🐤🐣🐥🦆🦅🦉🦇🐺🐗🐴🦄🐝🪱🐛🦋🐌🐞🐜🪰🪲🪳🦟🦗🕷️🕸️🦂🐢🐍🦎🦖🦕🐙🦑🦐🦞🦀🐡🐠🐟🐬🐳🐋🦈🦭🐊🐅🐆🦓🦍🦧🐘🦛🦏🐪🐫🦒🦘🦬🐃🐂🐄🐎🐖🐏🐑🦙🐐🦌🐕🐩🦮🐕‍🦺🐈🐈‍⬛🐓🦃🦚🦜🦢🦩🕊️🐇🦝🦨🦡🦫🦦🦥🐁🐀🐿️🦔🍏🍎🍐🍊🍋🍌🍉🍇🍓🫐🍈🍒🍑🥭🍍🥥🥝🍅🍆🥑🥦🥬🥒🌶️🫑🌽🥕🫒🧄🧅🥔🍠🥐🥯🍞🥖🥨🧀🥚🍳🧈🥞🧇🥓🥩🍗🍖🦴🌭🍔🍟🍕🫓🥪🥙🧆🌮🌯🫔🥗🥘🫕🥫🍝🍜🍲🍛🍣🍱🥟🦪🍤🍙🍚🍘🍥🥠🥮🍢🍡🍧🍨🍦🥧🧁🍰🎂🍮🍭🍬🍫🍿🍩🍪🌰🥜🍯🥛🍼🫖☕🍵🧃🥤🧋🍶🍺🍻🥂🍷🥃🍸🍹🧉🍾🧊🥄🍴🍽️🥣🥡🥢🧂⚽🏀🏈⚾🥎🎾🏐🏉🥏🎱🪀🏓🏸🏒🏑🥍🏏🪃🥅⛳🪁🏹🎣🤿🥊🥋🎽🛹🛼🛷⛸️🥌🎿⛷️🏂🪂🏋️🤼🤸⛹️🤺🤾🏌️🏇🧘🏄🏊🤽🚣🧗🚵🚴🏆🥇🥈🥉🏅🎖️🏵️🎗️🎫🎟️🎪🤹🎭🩰🎨🎬🎤🎧🎼🎹🥁🪘🎷🎺🪗🎸🪕🎻🎲♟️🎯🎳🎮🎰🧩🚗🚕🚙🚌🚎🏎️🚓🚑🚒🚐🛻🚚🚛🚜🦽🦼🛴🚲🛵🏍️🛺🚨🚔🚍🚘🚖🚡🚠🚟🚃🚋🚞🚝🚄🚅🚈🚂🚆🚇🚊🚉✈️🛫🛬🛩️💺🛰️🚀🛸🚁🛶⛵🚤🛥️🛳️⛴️🚢⚓🪝⛽🚧🚦🚥🗺️🗿🗽🗼🏰🏯🏟️🎡🎢🎠⛲⛱️🏖️🏝️🏜️🌋⛰️🏔️🗻🏕️⛺🏠🏡🏘️🏚️🏗️🏭🏢🏬🏣🏤🏥🏦🏨🏪🏫🏩💒🏛️⛪🕌🕍🛕🕋⛩️🛤️🛣️🗾🎑🏞️🌅🌄🌠🎇🎆🌇🌆🏙️🌃🌌🌉🌁⌚📱📲💻⌨️🖥️🖨️🖱️🖲️🕹️🗜️💽💾💿📀📼📷📸📹🎥📽️🎞️📞☎️📟📠📺📻🎙️🎚️🎛️🧭⏱️⏲️⏰🕰️⌛⏳📡🔋🔌💡🔦🕯️🪔🧯🛢️💸💵💴💶💷🪙💰💳💎⚖️🪜🧰🔧🔨⚒️🛠️⛏️🪚🔩⚙️🪤🧱⛓️🧲🔫💣🧨🪓🔪🗡️⚔️🛡️🚬⚰️🪦⚱️🏺🔮📿🧿💈⚗️🔭🔬🕳️🩹🩺💊💉🩸🧬🦠🧫🧪🌡️🧹🪠🧺🧻🚽🚰🚿🛁🛀🧼🪥🪒🧽🧴🛎️🔑🗝️🚪🪑🛏️🛋️🪞🪟🧳🧸🪆🪅🪩🪆';
+let stickersList=[...new Set([...emojiStr])].filter(e=>e.trim());
+const extra='★☆♥♡●○■□▲△◆◇✿❀☀☁☂☃♞♟⚑⚐✈✉☎♫♪♬♩☺☻☹♠♣♦♥♤♧♢♡✚✖✚✔✘✦✧✩✪✫✬✭✮✯✰✱✲✳✴✵✶✷✸✹✺✻✼✽✾✿❀❁❂❃❄❅❆❇❈❉❊❋';
+stickersList=stickersList.concat([...extra]);
+'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch=>stickersList.push(ch));
+while(stickersList.length<500)stickersList.push(pats[stickersList.length%pats.length]+cols[stickersList.length%10]);
+stickersList=stickersList.slice(0,500);
+const filters=[['طبيعي','none'],['دهبي','sepia(.7) saturate(1.6)'],['وردي','hue-rotate(-25deg) saturate(1.7)'],['أزرق','hue-rotate(35deg) saturate(1.5)'],['أبيض وأسود','grayscale(1)'],['قديم','sepia(1) contrast(.9)'],['نيون','saturate(2.4) contrast(1.25)'],['ناعم','brightness(1.12) saturate(1.25)'],['قوي','contrast(1.45) saturate(1.4)'],['بارد','hue-rotate(70deg) brightness(1.05)'],['دافي','sepia(.45) brightness(1.08)'],['كرتون','saturate(2) contrast(1.35) brightness(1.08)'],['حلم','brightness(1.2) saturate(1.5) hue-rotate(-15deg)'],['ليل','brightness(.75) contrast(1.3) hue-rotate(40deg)'],['شمس','brightness(1.25) sepia(.35) saturate(1.6)'],['حلوى','saturate(1.9) hue-rotate(-35deg) brightness(1.1)'],['فضاء','hue-rotate(90deg) saturate(1.8) contrast(1.2)'],['فرعوني','sepia(.85) saturate(1.7) contrast(1.15)'],['مراية','none'],['ضبابي','blur(2px) brightness(1.1)']];
+let mirror=false;
+function draw(){
+ x.clearRect(0,0,900,900);
+ let g=x.createLinearGradient(0,0,900,900);g.addColorStop(0,'#ff9800');g.addColorStop(.5,'#e91e63');g.addColorStop(1,'#6a1b9a');x.fillStyle=g;x.fillRect(0,0,900,900);
+ x.save();x.filter=filter;
+ if(img){let s=Math.max(900/img.width,900/img.height),w=img.width*s,h=img.height*s;if(mirror){x.translate(900,0);x.scale(-1,1)}x.drawImage(img,(900-w)/2,(900-h)/2,w,h)}
+ else{x.font='220px serif';x.textAlign='center';x.fillText('📸',450,430);x.fillStyle='#fff';x.font='900 52px Arial';x.fillText('اختار صورتك',450,560)}
+ x.restore();
+ draws.forEach(d=>{x.strokeStyle=d.col;x.lineWidth=14;x.lineCap='round';x.beginPath();d.pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()});
+ stickers.forEach(s=>{x.font=s.size+'px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(s.e,s.x,s.y)});
+ texts.forEach(t=>{x.font='1000 '+t.size+'px Arial';x.textAlign='center';x.lineWidth=10;x.strokeStyle='#6a1b9a';x.strokeText(t.txt,t.x,t.y);x.fillStyle=t.col;x.fillText(t.txt,t.x,t.y)});
+ // frame
+ x.lineWidth=54;x.strokeStyle=frame.col;x.strokeRect(27,27,846,846);
+ x.lineWidth=10;x.strokeStyle=frame.col2;x.strokeRect(58,58,784,784);
+ x.font='44px serif';x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<12;i++){let p=75+i*68;x.fillText(frame.pat,p,30);x.fillText(frame.pat,p,872);x.fillText(frame.pat,30,p);x.fillText(frame.pat,872,p)}
+ if(logo.complete)x.drawImage(logo,742,742,132,132);
+}
+logo.onload=draw;
+function loadFile(f){if(!f)return;let i=new Image();i.onload=()=>{img=i;draw()};i.src=URL.createObjectURL(f)}
+file.onchange=e=>loadFile(e.target.files[0]);cam.onchange=e=>loadFile(e.target.files[0]);
+const tabNames=['🖼️ الإطارات','⭐ الستيكرات','✨ الفلاتر','✍️ الكتابة','🎨 الرسم','⚙️ تعديل'];
+let cur=0;
+tabs.innerHTML=tabNames.map((t,i)=>`<button class="tab" data-i="${i}">${t}</button>`).join('');
+tabs.onclick=e=>{if(e.target.dataset.i!==undefined){cur=+e.target.dataset.i;render()}};
+function render(){
+ document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',i===cur));drawMode=false;
+ if(cur===0)panel.innerHTML=`<div>الإطارات <span class="count">${frames.length}</span></div><div class="grid">${frames.map((f,i)=>`<button class="item" data-f="${i}" style="background:linear-gradient(135deg,${f.col},${f.col2})">${f.pat}<small>${f.name}</small></button>`).join('')}</div>`;
+ if(cur===1)panel.innerHTML=`<div>الستيكرات <span class="count">${stickersList.length}</span> دوس على ستيكر وبعدين حرّكه بإصبعك</div><div class="grid">${stickersList.map((s,i)=>`<button class="item" data-s="${i}">${s}</button>`).join('')}</div><label>حجم الستيكر</label><input type="range" id="sz" min="40" max="260" value="110">`;
+ if(cur===2)panel.innerHTML=`<div>الفلاتر <span class="count">${filters.length}</span></div><div class="grid">${filters.map((f,i)=>`<button class="item" data-fl="${i}" style="font-size:17px;font-weight:1000">✨<small>${f[0]}</small></button>`).join('')}</div>`;
+ if(cur===3)panel.innerHTML=`<input type="text" id="txt" placeholder="اكتب اسمك هنا"><div class="row">${cols.map(col=>`<button class="item" data-tc="${col}" style="background:${col};height:44px"></button>`).join('')}</div><button class="btn orange" id="addTxt">حط الكلام على الصورة</button><label>حجم الكلام</label><input type="range" id="tsz" min="36" max="150" value="76">`;
+ if(cur===4){drawMode=true;panel.innerHTML=`<div>ارسم بإصبعك على الصورة 🎨</div><div class="row">${cols.map(col=>`<button class="item" data-bc="${col}" style="background:${col};height:48px"></button>`).join('')}</div>`}
+ if(cur===5)panel.innerHTML=`<div class="row"><button class="btn" id="rot">🔄 دوّر الصورة</button><button class="btn orange" id="mir">🪞 مراية</button></div><label>إضاءة</label><input type="range" id="bright" min="50" max="160" value="100"><label>ألوان</label><input type="range" id="sat" min="0" max="250" value="100"><label>وضوح</label><input type="range" id="con" min="50" max="180" value="100">`;
+ bind();
+}
+let txtCol='#ffeb3b';
+function bind(){
+ panel.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{frame=frames[+b.dataset.f];draw()});
+ panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{let s={e:stickersList[+b.dataset.s],x:450,y:450,size:+(document.getElementById('sz')?.value||110)};stickers.push(s);sel=s;draw()});
+ panel.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{let f=filters[+b.dataset.fl];if(f[0]==='مراية'){mirror=!mirror}else filter=f[1];draw()});
+ panel.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>txtCol=b.dataset.tc);
+ panel.querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>brush=b.dataset.bc);
+ let at=document.getElementById('addTxt');if(at)at.onclick=()=>{let v=document.getElementById('txt').value.trim();if(v){let t={txt:v,x:450,y:760,size:+document.getElementById('tsz').value,col:txtCol};texts.push(t);sel=t;draw()}};
+ let sz=document.getElementById('sz');if(sz)sz.oninput=()=>{if(sel&&sel.e){sel.size=+sz.value;draw()}};
+ let rot=document.getElementById('rot');if(rot)rot.onclick=()=>{if(!img)return;let t=document.createElement('canvas');t.width=img.height;t.height=img.width;let tx=t.getContext('2d');tx.translate(t.width/2,t.height/2);tx.rotate(Math.PI/2);tx.drawImage(img,-img.width/2,-img.height/2);let i=new Image();i.onload=()=>{img=i;draw()};i.src=t.toDataURL()};
+ let mir=document.getElementById('mir');if(mir)mir.onclick=()=>{mirror=!mirror;draw()};
+ ['bright','sat','con'].forEach(id=>{let el=document.getElementById(id);if(el)el.oninput=()=>{filter=`brightness(${bright.value}%) saturate(${sat.value}%) contrast(${con.value}%)`;draw()}});
+}
+function pos(e){let r=c.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return[(t.clientX-r.left)*900/r.width,(t.clientY-r.top)*900/r.height]}
+c.addEventListener('pointerdown',e=>{let p=pos(e);if(drawMode){drawing=true;draws.push({col:brush,pts:[p]});draw();return}
+ sel=[...stickers].reverse().find(s=>Math.hypot(s.x-p[0],s.y-p[1])<s.size*.7)||[...texts].reverse().find(t=>Math.hypot(t.x-p[0],t.y-p[1])<110)||null;
+ if(sel){sel.x=p[0];sel.y=p[1];draw()}});
+c.addEventListener('pointermove',e=>{let p=pos(e);if(drawing){draws[draws.length-1].pts.push(p);draw()}else if(sel&&e.buttons){sel.x=p[0];sel.y=p[1];draw()}});
+addEventListener('pointerup',()=>drawing=false);
+undo.onclick=()=>{if(draws.length)draws.pop();else if(stickers.length)stickers.pop();else texts.pop();draw()};
+clear.onclick=()=>{stickers=[];texts=[];draws=[];draw()};
+save.onclick=()=>{let a=document.createElement('a');a.download='Ahmed-Studio.png';a.href=c.toDataURL('image/png');a.click()};
+share.onclick=async()=>{c.toBlob(async b=>{let f=new File([b],'Ahmed-Studio.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'استوديو أحمد'});else save.onclick()})};
+render();draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
