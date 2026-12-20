@@ -104,4 +104,13 @@ save.onclick=()=>{let a=document.createElement('a');a.download='Ahmed-Studio.png
 share.onclick=async()=>{c.toBlob(async b=>{let f=new File([b],'Ahmed-Studio.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'استوديو أحمد'});else save.onclick()})};
 render();draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+<script>
+let ahlaDone=false;
+function voice(n){try{new Audio(n+'.mp3').play()}catch(e){}}
+document.addEventListener('click',function(e){
+  if(!ahlaDone){ahlaDone=true;voice('ahla');return}
+  if(e.target.closest('#clear,#undo'))voice('ghalat');
+  else if(e.target.closest('button,label,.tab,.item'))voice('sah');
+});
+</script>
 </script></body></html>
