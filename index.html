@@ -125,15 +125,5 @@ document.addEventListener('click',function(e){
   else if(e.target.closest('button,label,.tab,.item'))voice('sah');
 });
 </script>
-<script>
-let ahla=new Audio('ahla.mp3'),done2=false;
-ahla.muted=true;
-function playAhla(){
- if(done2)return;
- ahla.play().then(()=>{ahla.muted=false;done2=true}).catch(()=>{})
-}
-playAhla();
-setTimeout(playAhla,500);
-setTimeout(playAhla,1500);
-addEventListener('pointerdown',()=>{ahla.muted=false;playAhla()},true);
+
 </script></body></html>
