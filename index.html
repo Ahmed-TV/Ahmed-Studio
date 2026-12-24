@@ -113,4 +113,9 @@ document.addEventListener('click',function(e){
   else if(e.target.closest('button,label,.tab,.item'))voice('sah');
 });
 </script>
+</script><script>
+let ahla=new Audio('ahla.mp3'),ahlaDone=false;
+function playAhla(){if(ahlaDone)return;ahla.play().then(()=>ahlaDone=true).catch(()=>{})}
+addEventListener('load',playAhla);
+addEventListener('pointerdown',playAhla,true);
 </script></body></html>
